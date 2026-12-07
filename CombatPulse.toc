@@ -7,3 +7,4 @@
 ## X-Curse-Project-ID: 
 
 Format.lua
+Roster.lua

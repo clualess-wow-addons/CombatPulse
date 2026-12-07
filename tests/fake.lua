@@ -24,6 +24,8 @@ bit = {
   bor = function(a, b) return a | b end,
 }
 
+wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
+
 -- ---------- time, units, group ----------
 GetTime = function() return F.world.now end
 time = function() return math.floor(F.world.now) end
@@ -140,6 +142,31 @@ CreateFrame = function(kind, name, parent, template)
 end
 UIParent = newObject("Frame", "UIParent")
 WorldFrame = newObject("Frame", "WorldFrame")
+
+-- ---------- scan tooltip ----------
+-- A GameTooltip's TextLeftN lines read F.world.tooltips[guid] (line 2) for the last "unit:<guid>" hyperlink.
+F.onCreateFrame = function(o, kind, name)
+  if kind ~= "GameTooltip" or not name then return end
+  for i = 1, 4 do
+    local line = newObject("FontString", name .. "TextLeft" .. i, o)
+    rawset(line, "GetText", function()
+      local guid = o._link and o._link:match("^unit:(.+)$")
+      if i == 1 then return guid and "Unit" or nil end
+      if i == 2 then return guid and F.world.tooltips[guid] or nil end
+    end)
+  end
+  rawset(o, "SetHyperlink", function(self, link) F.world.scans = F.world.scans + 1 self._link = link end)
+  rawset(o, "ClearLines", function(self) self._link = nil end)
+end
+
+-- ---------- test helpers ----------
+-- F.unit("party1", "Player-2", "Grom", "WARRIOR", { combat = true }) puts a unit in the world.
+function F.unit(token, guid, name, class, opts)
+  local x = { guid = guid, name = name, class = class }
+  for k, v in pairs(opts or {}) do x[k] = v end
+  F.world.units[token] = x
+  return x
+end
 
 -- ---------- loading the addon ----------
 function F.load(...)
