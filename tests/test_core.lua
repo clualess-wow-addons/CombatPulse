@@ -1,4 +1,4 @@
-local FILES = { "Format.lua", "Roster.lua", "Damage.lua", "Fight.lua", "Threat.lua", "Rows.lua",
+local FILES = { "Format.lua", "Roster.lua", "Damage.lua", "Fight.lua", "Threat.lua", "Rows.lua", "Report.lua",
   "UI/Table.lua", "UI/Window.lua", "UI/Layout.lua", "UI/Menu.lua", "Core.lua" }
 
 F.unit("player", "Player-1", "Fakecrits", "WARRIOR", { combat = true })
@@ -82,3 +82,27 @@ check("menu: layout radio applies", CombatPulseDB.layout, "split")
 check("menu: layout selected", split.a(), true)
 F.findMenu(F.menu, "Reset position").a()
 check("menu: reset position", next(CombatPulseDB.positions), nil)
+
+-- the report button in the Damage header, its menu, and /cp report
+local V2 = ns.Layout.views
+check("damage header has a report button", rawget(V2.damage, "reportButton") ~= nil and V2.damage.reportButton:IsShown(), true)
+check("threat header has none", rawget(V2.threat, "reportButton"), nil)
+F.world.inRaid, F.world.numGroup = false, 1
+V2.damage.reportButton:GetScript("OnClick")(V2.damage.reportButton)
+check("report menu: own chat window", F.findMenu(F.menu, "My chat window") ~= nil, true)
+check("report menu: say", F.findMenu(F.menu, "Say") ~= nil, true)
+check("report menu: party when grouped", F.findMenu(F.menu, "Party") ~= nil, true)
+check("report menu: no raid outside a raid", F.findMenu(F.menu, "Raid"), nil)
+check("report menu: no guild outside a guild", F.findMenu(F.menu, "Guild"), nil)
+local printed = #F.printed
+F.findMenu(F.menu, "My chat window").a()
+check("report menu: prints to your chat", #F.printed > printed, true)
+F.sent = {}
+F.findMenu(F.menu, "Party").a()
+check("report menu: sends to party", F.sent[1] and F.sent[1][2], "PARTY")
+F.sent = {}
+printed = #F.printed
+slash("report")
+check("/cp report prints to your chat", #F.printed > printed and #F.sent == 0, true)
+slash("report say")
+check("/cp report say sends to say", F.sent[1] and F.sent[1][2], "SAY")

@@ -9,6 +9,7 @@
 local F = {}
 
 function F.reset()
+  F.sent, F.printed = {}, {}
   F.world = {
     units = {}, inRaid = false, numGroup = 0, instanceType = "none", now = 100,
     auras = {}, lockdown = false, cvars = { colorblindMode = "0" }, tooltips = {}, scans = 0, frames = 0,
@@ -117,6 +118,11 @@ function F.findMenu(node, text)
   for _, c in ipairs(node.children) do local hit = F.findMenu(c, text) if hit then return hit end end
 end
 
+-- chat: F.sent = { {text, channel}, ... }, F.printed = { text, ... }
+F.sent, F.printed = {}, {}
+SendChatMessage = function(text, channel) F.sent[#F.sent + 1] = { text, channel } end
+IsInGuild = function() return F.world.guild == true end
+
 -- ---------- frames ----------
 -- Generic recorder: SetX(...) stores the arguments, GetX() returns them; Show/Hide/IsShown keep state;
 -- CreateTexture/CreateFontString/CreateAnimationGroup return new fake objects; everything else is a no-op.
@@ -171,6 +177,8 @@ CreateFrame = function(kind, name, parent, template)
   return o
 end
 UIParent = newObject("Frame", "UIParent")
+DEFAULT_CHAT_FRAME = newObject("ScrollingMessageFrame", "DEFAULT_CHAT_FRAME")
+rawset(DEFAULT_CHAT_FRAME, "AddMessage", function(_, text) F.printed[#F.printed + 1] = text end)
 WorldFrame = newObject("Frame", "WorldFrame")
 
 -- ---------- scan tooltip ----------

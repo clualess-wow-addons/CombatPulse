@@ -172,6 +172,24 @@ function ns.CreateTableView(parent, title)
     self.switch:SetMode(mode)
   end
 
+  -- a small chat-bubble button right after the title; onClick(button) opens the report menu
+  function view:AddReportButton(onClick)
+    local b = CreateFrame("Button", nil, self.header)
+    b:SetSize(14, 14)
+    b:SetPoint("LEFT", self.headerLeft, "RIGHT", 5, 0)
+    b:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIcon-Chat-Up")
+    b:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIcon-Chat-Up")
+    b:SetScript("OnClick", function(btn) onClick(btn) end)
+    b:SetScript("OnEnter", function(btn)
+      GameTooltip:SetOwner(btn, "ANCHOR_TOP")
+      GameTooltip:SetText("Report damage to chat")
+      GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    self.reportButton = b
+    return b
+  end
+
   function view:SetHeader(left, right)
     self.headerLeft:SetText(string.upper(left or ""))
     self.headerRight:SetText(right or "")

@@ -101,13 +101,21 @@ core:SetScript("OnEvent", function(_, event, ...)
 end)
 core:RegisterEvent("ADDON_LOADED")
 
--- /cp: show or hide · /cp menu · /cp reset
+-- /cp: show or hide · /cp menu · /cp reset · /cp report [say | party | raid | guild]
 SLASH_COMBATPULSE1 = "/cp"
 SLASH_COMBATPULSE2 = "/combatpulse"
 SlashCmdList.COMBATPULSE = function(msg)
   if not ns.db then return end
   msg = (msg or ""):lower():match("^%s*(.-)%s*$")
-  if msg == "menu" then
+  local report = msg:match("^report%s*(%a*)$")
+  if report then
+    local channels = { [""] = "SELF", say = "SAY", party = "PARTY", raid = "RAID", guild = "GUILD" }
+    if channels[report] then
+      ns.SendReport(channels[report])
+    else
+      DEFAULT_CHAT_FRAME:AddMessage("CombatPulse: /cp report [say | party | raid | guild]")
+    end
+  elseif msg == "menu" then
     local W = ns.Layout.windows
     local owner = (W.main and W.main:IsShown() and W.main) or W.damage or W.main
     ns.ShowMenu(owner)

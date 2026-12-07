@@ -29,6 +29,7 @@ local function views()
   if not V.damage then
     V.damage = ns.CreateTableView(UIParent, "Damage")
     V.threat = ns.CreateTableView(UIParent, "Threat")
+    V.damage:AddReportButton(function(button) if ns.ShowReportMenu then ns.ShowReportMenu(button) end end)
   end
   return V.damage, V.threat
 end

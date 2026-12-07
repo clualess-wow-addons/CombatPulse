@@ -11,6 +11,12 @@ Damage, DPS and threat for the current fight in one sleek, movable window, for W
 - **Keeps the last fight**: when combat ends, both tables freeze until the next fight starts
   ("Last fight · 1:23", slightly dimmed).
 
+## Reporting
+
+The chat-bubble button in the Damage header sends the whole damage table (every player, ranked, with total and
+DPS) to **your own chat window**, **Say**, **Party**, **Raid** or **Guild**. Several players share each chat
+line, so a full raid takes about five messages.
+
 ## Layouts
 
 Switch from the three icons in the window header:
@@ -27,6 +33,7 @@ Settings are saved per character.
 - `/cp` (or `/combatpulse`): show or hide the window
 - `/cp menu`: open the settings menu
 - `/cp reset`: put the windows back in their default spots
+- `/cp report`: print the damage table in your chat window; `/cp report say|party|raid|guild` sends it there
 
 ## Limits (same as Details and ThreatClassic2)
 

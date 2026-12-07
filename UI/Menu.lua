@@ -29,3 +29,15 @@ function ns.ShowMenu(owner)
     root:CreateButton("Reset position", function() ns.Layout:ResetPositions() end)
   end)
 end
+
+-- Report button: where to send the damage table.
+function ns.ShowReportMenu(owner)
+  MenuUtil.CreateContextMenu(owner, function(_, root)
+    root:CreateTitle("Report damage")
+    root:CreateButton("My chat window", function() ns.SendReport("SELF") end)
+    root:CreateButton("Say", function() ns.SendReport("SAY") end)
+    if IsInGroup() then root:CreateButton("Party", function() ns.SendReport("PARTY") end) end
+    if IsInRaid() then root:CreateButton("Raid", function() ns.SendReport("RAID") end) end
+    if IsInGuild() then root:CreateButton("Guild", function() ns.SendReport("GUILD") end) end
+  end)
+end
