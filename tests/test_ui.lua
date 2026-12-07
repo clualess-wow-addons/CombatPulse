@@ -116,3 +116,13 @@ check("locked: drag ignored", moved, false)
 ns.db.locked = false
 V.threat.header:GetScript("OnDragStart")()
 check("unlocked: drag moves the window", moved, true)
+
+-- compact columns
+L:Apply("side")
+check("side: damage column width", V.damage.width, 210)
+check("side: threat column width", V.threat.width, 170)
+L:Apply("stacked")
+check("stacked: column width", V.damage.width, 210)
+L:Apply("split")
+check("split: damage width", V.damage.width, 210)
+check("split: threat width", V.threat.width, 170)

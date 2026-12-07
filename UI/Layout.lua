@@ -7,7 +7,7 @@ ns.Layout = Layout
 local MAX_ROWS = 10
 local EMPTY = {}
 local MODES = { side = true, stacked = true, split = true }
-local WIDTH = { side = { damage = 300, threat = 250 }, stacked = 280, split = { damage = 280, threat = 250 } }
+local WIDTH = { side = { damage = 210, threat = 170 }, stacked = 210, split = { damage = 210, threat = 170 } }
 -- top-left corners: windows grow downward as rows appear, so the header (drag handle, switch) stays put
 local DEFAULTS = {
   main = { "TOPLEFT", "CENTER", 250, 80 },
