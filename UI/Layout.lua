@@ -72,8 +72,8 @@ function Layout:Apply(mode)
   end
   D:SetSwitchMode(mode)
   T:SetSwitchMode(mode)
+  self:ApplyScale() -- before placing: positions are in the window's own (scaled) units
   self:RestorePositions()
-  self:ApplyScale()
   self:Refresh()
 end
 
@@ -124,9 +124,14 @@ function Layout:Refresh(part)
   self:Resize()
 end
 
+-- Pins the window by its top-left corner (so new rows grow it downward) and saves that spot. Used after a
+-- drag, because the game re-anchors a dragged frame at whatever point it likes (e.g. LEFT, which grows both ways).
 function Layout:SavePosition(w)
   local left, top = w:GetLeft(), w:GetTop()
-  if left and top then ns.db.positions[w.id] = { "TOPLEFT", "BOTTOMLEFT", left, top } end
+  if not (left and top) then return end
+  w:ClearAllPoints()
+  w:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+  ns.db.positions[w.id] = { "TOPLEFT", "BOTTOMLEFT", left, top }
 end
 
 function Layout:RestorePositions()
@@ -134,6 +139,8 @@ function Layout:RestorePositions()
     local p = ns.db.positions[id] or DEFAULTS[id]
     w:ClearAllPoints()
     w:SetPoint(p[1], UIParent, p[2], p[3], p[4])
+    -- positions saved by older versions used other anchor points: convert them to a top-left pin
+    if ns.db.positions[id] and p[1] ~= "TOPLEFT" then self:SavePosition(w) end
   end
 end
 

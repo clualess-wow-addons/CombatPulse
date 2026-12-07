@@ -126,3 +126,23 @@ check("stacked: column width", V.damage.width, 210)
 L:Apply("split")
 check("split: damage width", V.damage.width, 210)
 check("split: threat width", V.threat.width, 170)
+
+-- growth is always downward: after a drag the window is re-pinned by its top-left corner
+L:Apply("side")
+W.main.GetLeft = function() return 400 end
+W.main.GetTop = function() return 700 end
+W.main:SetPoint("LEFT", UIParent, "LEFT", 0, -205) -- where the game leaves a dragged frame
+V.damage.header:GetScript("OnDragStop")()
+local p1, r1, p2, x1, y1 = W.main:GetPoint()
+check("after a drag: pinned top-left", table.concat({ p1, p2, x1, y1 }, ","), "TOPLEFT,BOTTOMLEFT,400,700")
+check("after a drag: relative to UIParent", r1, UIParent)
+check("after a drag: saved top-left", table.concat(ns.db.positions.main, ","), "TOPLEFT,BOTTOMLEFT,400,700")
+
+-- a position saved the old way (e.g. LEFT, which grows both ways) is converted when restored
+ns.db.positions.main = { "LEFT", "LEFT", 0, -204.9 }
+W.main.GetLeft = function() return 0 end
+W.main.GetTop = function() return 640 end
+L:RestorePositions()
+p1, r1, p2, x1, y1 = W.main:GetPoint()
+check("old position converted to top-left", table.concat({ p1, p2, x1, y1 }, ","), "TOPLEFT,BOTTOMLEFT,0,640")
+check("converted position saved", ns.db.positions.main[1], "TOPLEFT")
