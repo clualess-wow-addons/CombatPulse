@@ -64,17 +64,17 @@ local function groupOwner(guid, name, flags)
 end
 
 -- Who gets credit for a damage event: the source if it is a group member, the owner of a group member's
--- pet/guardian/totem, otherwise nobody. Friendly fire gets nobody.
+-- pet/guardian/totem, otherwise nobody. Friendly fire gets nobody; the second result says it was friendly fire.
 function Damage.Credit(srcGUID, srcName, srcFlags, dstGUID, dstFlags)
   local owner = groupOwner(srcGUID, srcName, srcFlags)
-  if not owner then return nil end
+  if not owner then return nil, false end
   if Damage.InInstance() then
-    if groupOwner(dstGUID, nil, dstFlags) then return nil end
+    if groupOwner(dstGUID, nil, dstFlags) then return nil, true end
   else
-    if srcFlags and dstFlags and band(srcFlags, FRIENDLY) ~= 0 and band(dstFlags, FRIENDLY) ~= 0 then return nil end
-    if isMember(srcGUID, srcFlags) and isMember(dstGUID, dstFlags) then return nil end
+    if srcFlags and dstFlags and band(srcFlags, FRIENDLY) ~= 0 and band(dstFlags, FRIENDLY) ~= 0 then return nil, true end
+    if isMember(srcGUID, srcFlags) and isMember(dstGUID, dstFlags) then return nil, true end
   end
-  return owner
+  return owner, false
 end
 
 local totals = {}   -- guid -> damage this fight

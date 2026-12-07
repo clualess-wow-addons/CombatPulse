@@ -13,6 +13,7 @@ local members = {}     -- guid -> unit token (current roster only)
 local info = {}        -- guid -> { name, class } (kept for members who left until ForgetLeft)
 local owners = {}      -- pet guid -> owner guid, or false when a scan found no owner
 local threatUnits = {} -- ThreatClassic2 unit order, reused
+local memberUnits = {} -- unit tokens of the members (you + party, or the raid), reused
 
 local raid, raidpet, party, partypet = {}, {}, {}, {}
 for i = 1, 40 do raid[i], raidpet[i] = "raid" .. i, "raidpet" .. i end
@@ -45,19 +46,23 @@ end
 function Roster:Rebuild()
   wipe(members)
   wipe(threatUnits)
+  wipe(memberUnits)
   addMember("player")
   addPet("pet", "player")
   if IsInRaid() then
     for i = 1, GetNumGroupMembers() do
       addMember(raid[i])
       addPet(raidpet[i], raid[i])
+      memberUnits[#memberUnits + 1] = raid[i]
       threatUnits[#threatUnits + 1] = raid[i]
       threatUnits[#threatUnits + 1] = raidpet[i]
     end
   else
+    memberUnits[#memberUnits + 1] = "player"
     for i = 1, GetNumSubgroupMembers() do
       addMember(party[i])
       addPet(partypet[i], party[i])
+      memberUnits[#memberUnits + 1] = party[i]
       threatUnits[#threatUnits + 1] = party[i]
       threatUnits[#threatUnits + 1] = partypet[i]
     end
@@ -128,4 +133,8 @@ end
 
 function Roster:ThreatUnits()
   return threatUnits
+end
+
+function Roster:MemberUnits()
+  return memberUnits
 end

@@ -9,3 +9,4 @@
 Format.lua
 Roster.lua
 Damage.lua
+Fight.lua
