@@ -12,3 +12,6 @@ Damage.lua
 Fight.lua
 Threat.lua
 Rows.lua
+UI\Table.lua
+UI\Window.lua
+UI\Layout.lua

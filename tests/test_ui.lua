@@ -1,0 +1,115 @@
+local ns = F.load("Format.lua", "Roster.lua", "Damage.lua", "Fight.lua", "Threat.lua", "Rows.lua",
+  "UI/Table.lua", "UI/Window.lua", "UI/Layout.lua")
+ns.db = { layout = "side", positions = {}, locked = false, scale = 1 }
+local L, Fi = ns.Layout, ns.Fight
+
+local ME = COMBATLOG_OBJECT_AFFILIATION_MINE | COMBATLOG_OBJECT_REACTION_FRIENDLY | COMBATLOG_OBJECT_TYPE_PLAYER
+local PARTY = COMBATLOG_OBJECT_AFFILIATION_PARTY | COMBATLOG_OBJECT_REACTION_FRIENDLY | COMBATLOG_OBJECT_TYPE_PLAYER
+local MOB = COMBATLOG_OBJECT_AFFILIATION_OUTSIDER | COMBATLOG_OBJECT_REACTION_HOSTILE | COMBATLOG_OBJECT_TYPE_NPC
+local me = F.unit("player", "Player-1", "Fakecrits", "WARRIOR", { combat = true })
+local rogue = F.unit("party1", "Player-2", "Fullbis", "ROGUE", { combat = true })
+F.world.numGroup = 1
+ns.Roster:Rebuild()
+
+-- empty: before any fight
+L:Apply("side")
+local W, V = L.windows, L.views
+check("side: main shown", W.main:IsShown(), true)
+check("side: damage view in main", V.damage:GetParent(), W.main)
+check("side: threat view in main", V.threat:GetParent(), W.main)
+check("side: no split windows", (W.damage == nil or not W.damage:IsShown()) and (W.threat == nil or not W.threat:IsShown()), true)
+check("side: switch on the top-right header", V.threat.switch:IsShown(), true)
+check("side: no switch on the damage header", V.damage.switch:IsShown(), false)
+check("empty header", V.damage.headerRight:GetText(), "No fight yet")
+check("empty: not dimmed", W.main:GetAlpha(), 1)
+check("db remembers layout", ns.db.layout, "side")
+
+L:Apply("stacked")
+check("stacked: main shown", W.main:IsShown(), true)
+local _, anchor = V.damage:GetPoint()
+check("stacked: damage below threat", anchor, V.threat)
+check("stacked: switch on the top (threat) header", V.threat.switch:IsShown(), true)
+
+L:Apply("split")
+check("split: main hidden", W.main:IsShown(), false)
+check("split: damage window shown", W.damage:IsShown(), true)
+check("split: threat window shown", W.threat:IsShown(), true)
+check("split: damage view in its window", V.damage:GetParent(), W.damage)
+check("split: threat view in its window", V.threat:GetParent(), W.threat)
+check("split: switch in both headers", V.damage.switch:IsShown() and V.threat.switch:IsShown(), true)
+
+local frames = F.world.frames
+L:Apply("side") L:Apply("split") L:Apply("stacked")
+check("switching creates no new frames", F.world.frames, frames)
+
+-- the switch buttons change the layout
+V.threat.switch.buttons.side:GetScript("OnClick")()
+check("switch button applies its layout", ns.db.layout, "side")
+
+-- a fight: rows, class colors, your row red
+me.combat, rogue.combat = true, true
+local function hit(src, name, flags, amount)
+  Fi:HandleCombatLog(F.world.now, "SPELL_DAMAGE", false, src, name, flags, 0, "Creature-1", "Mob", MOB, 0,
+    1, "Spell", 1, amount, -1, 1, 0, 0, nil)
+end
+hit("Player-2", "Fullbis", PARTY, 38200)
+hit("Player-1", "Fakecrits", ME, 33600)
+F.world.now = F.world.now + 42
+L:Refresh()
+local rows = V.damage.rows
+check("damage row 1 name", rows[1].name:GetText(), "Fullbis")
+check("damage row 1 numbers", rows[1].left:GetText() .. " " .. rows[1].right:GetText(), "38.2k 909")
+check("damage row 2 is you", rows[2].name:GetText(), "Fakecrits")
+local _, from = rows[2].bar:GetGradient()
+check("your bar is red", from.r == 1 and from.g < 0.3 and from.b < 0.3, true)
+_, from = rows[1].bar:GetGradient()
+check("others use class color", from.r == RAID_CLASS_COLORS.ROGUE.r and from.g == RAID_CLASS_COLORS.ROGUE.g, true)
+check("bar width follows fraction", rows[2].bar:GetWidth() < rows[1].bar:GetWidth(), true)
+check("third row hidden", rows[3] == nil or not rows[3]:IsShown(), true)
+check("running header shows the timer", V.damage.headerRight:GetText(), "0:42")
+check("running: not dimmed", W.main:GetAlpha(), 1)
+
+-- fight ends: frozen, dimmed, "Last fight · m:ss"
+F.world.now = F.world.now + 41
+me.combat, rogue.combat = false, false
+Fi:Tick()
+L:Refresh()
+check("frozen header", V.damage.headerRight:GetText(), "Last fight · 1:23")
+check("frozen: dimmed", W.main:GetAlpha(), 0.8)
+check("frozen: numbers kept", V.damage.rows[1].left:GetText(), "38.2k")
+
+-- threat header shows the mob
+local rag = F.unit("target", "Creature-11502", "Ragnaros", nil, { friend = false })
+me.threat = { [rag.guid] = { pct = 100, value = 5000, tanking = true } }
+ns.Threat:OnFightStart()
+ns.Threat:MarkDirty()
+ns.Threat:OnUpdate(F.world.now + 1)
+L:Refresh("threat")
+check("threat header: mob name", V.threat.headerRight:GetText(), "Ragnaros")
+check("threat row: you", V.threat.rows[1].name:GetText(), "Fakecrits")
+check("threat row: percent", V.threat.rows[1].right:GetText(), "100%")
+_, from = V.threat.rows[1].bar:GetGradient()
+check("threat: your bar is red", from.r == 1 and from.g < 0.3, true)
+
+-- positions: save and restore per window
+L:Apply("side")
+W.main:ClearAllPoints()
+W.main:SetPoint("CENTER", UIParent, "CENTER", 300, -100)
+L:SavePosition(W.main)
+W.main:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 0, 0)
+L:RestorePositions()
+local point, rel, relPoint, x, y = W.main:GetPoint()
+check("position restored", table.concat({ point, relPoint, x, y }, ","), "CENTER,CENTER,300,-100")
+check("position relative to UIParent", rel, UIParent)
+L:ResetPositions()
+check("reset clears saved positions", ns.db.positions.main, nil)
+
+-- locked windows don't move
+ns.db.locked = true
+local moved = false
+W.main.StartMoving = function() moved = true end
+V.threat.header:GetScript("OnDragStart")()
+check("locked: drag ignored", moved, false)
+ns.db.locked = false
+V.threat.header:GetScript("OnDragStart")()
+check("unlocked: drag moves the window", moved, true)

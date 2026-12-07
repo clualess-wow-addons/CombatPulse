@@ -87,6 +87,11 @@ RAID_CLASS_COLORS = {
   SHAMAN = { r = 0.00, g = 0.44, b = 0.87 },
 }
 
+CreateColor = function(r, g, b, a)
+  return { r = r, g = g, b = b, a = a or 1, GetRGBA = function(c) return c.r, c.g, c.b, c.a end }
+end
+STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
+
 -- ---------- frames ----------
 -- Generic recorder: SetX(...) stores the arguments, GetX() returns them; Show/Hide/IsShown keep state;
 -- CreateTexture/CreateFontString/CreateAnimationGroup return new fake objects; everything else is a no-op.
