@@ -80,6 +80,7 @@ end
 
 local totals = {}   -- guid -> damage this fight
 local info = {}     -- guid -> { name, class }, captured when first credited
+local targets = {}  -- mob name -> damage the group did to it this fight
 
 function Damage:Add(guid, amount, fallbackName)
   if not guid or not amount or amount <= 0 then return end
@@ -97,6 +98,20 @@ end
 function Damage:Reset()
   wipe(totals)
   wipe(info)
+  wipe(targets)
+end
+
+function Damage:AddTarget(name, amount)
+  if name and amount and amount > 0 then targets[name] = (targets[name] or 0) + amount end
+end
+
+-- the mob the group damaged most this fight (names the fight in the chat report)
+function Damage:TopTarget()
+  local best, most = nil, 0
+  for name, amount in pairs(targets) do
+    if amount > most or (amount == most and best and name < best) then best, most = name, amount end
+  end
+  return best
 end
 
 function Damage:Totals()
@@ -109,8 +124,9 @@ function Damage:Info(guid)
 end
 
 function Damage:Snapshot()
-  local snap = { totals = {}, info = {} }
+  local snap = { totals = {}, info = {}, targets = {} }
   for guid, v in pairs(totals) do snap.totals[guid] = v end
+  for name, v in pairs(targets) do snap.targets[name] = v end
   for guid, v in pairs(info) do snap.info[guid] = { name = v.name, class = v.class } end
   return snap
 end
@@ -119,5 +135,6 @@ function Damage:Restore(snap)
   self:Reset()
   if not snap then return end
   for guid, v in pairs(snap.totals) do totals[guid] = v end
+  for name, v in pairs(snap.targets or {}) do targets[name] = v end
   for guid, v in pairs(snap.info) do info[guid] = { name = v.name, class = v.class } end
 end

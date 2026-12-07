@@ -26,7 +26,7 @@ for i = 1, 14 do F.world.units["raid" .. i].combat = false end
 Fi:Tick()
 
 local lines = ns.ReportLines(255)
-check("header line", lines[1], "CombatPulse damage, last fight 1:23:")
+check("header line names the mob", lines[1], "CombatPulse damage vs Boss, last fight 1:23:")
 local all = table.concat(lines, " ", 2)
 check("first player with total and dps", all:find("1. RaiderAlongname 95.0k (1145)", 1, true) ~= nil, true)
 check("last player included", all:find("14. RaiderNlongname 30.0k (361)", 1, true) ~= nil, true)
@@ -66,4 +66,18 @@ F.world.now = F.world.now + 30
 Fi:HandleCombatLog(F.world.now, "SPELL_DAMAGE", false, "Player-1", names[1], RAID, 0, "Creature-1", "Boss", MOB, 0,
   1, "Spell", 1, 500, -1, 1, 0, 0, nil)
 F.world.now = F.world.now + 42
-check("running header", ns.ReportLines(255)[1], "CombatPulse damage, current fight 0:42:")
+check("running header", ns.ReportLines(255)[1], "CombatPulse damage vs Boss, current fight 0:42:")
+
+-- the report names the mob your group damaged most this fight
+for i = 1, 14 do F.world.units["raid" .. i].combat = false end
+Fi:Tick()
+F.world.now = F.world.now + 30
+for i = 1, 14 do F.world.units["raid" .. i].combat = true end
+local function hitOn(i, mobGUID, mobName, amount)
+  Fi:HandleCombatLog(F.world.now, "SPELL_DAMAGE", false, "Player-" .. i, names[i], RAID, 0, mobGUID, mobName, MOB, 0,
+    1, "Spell", 1, amount, -1, 1, 0, 0, nil)
+end
+hitOn(1, "Creature-2", "Son of Flame", 3000)
+hitOn(2, "Creature-3", "Ragnaros", 2000)
+hitOn(3, "Creature-3", "Ragnaros", 2000)
+check("most-damaged mob named", ns.ReportLines(255)[1]:match("vs (.-),"), "Ragnaros")

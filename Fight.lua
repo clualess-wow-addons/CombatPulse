@@ -115,7 +115,7 @@ function Fight:OnEncounterEnd()
   if state == "running" then finish() end
 end
 
-function Fight:HandleCombatLog(_, subevent, _, srcGUID, srcName, srcFlags, _, dstGUID, _, dstFlags, _, ...)
+function Fight:HandleCombatLog(_, subevent, _, srcGUID, srcName, srcFlags, _, dstGUID, dstName, dstFlags, _, ...)
   if subevent == "SPELL_SUMMON" then
     if srcFlags and band(srcFlags, GROUP) ~= 0 then ns.Roster:SetPetOwner(dstGUID, srcGUID) end
     return
@@ -125,5 +125,8 @@ function Fight:HandleCombatLog(_, subevent, _, srcGUID, srcName, srcFlags, _, ds
   local owner, friendlyFire = ns.Damage.Credit(srcGUID, srcName, srcFlags, dstGUID, dstFlags)
   if friendlyFire then return end -- not counted, so it can't start a fight either
   if state ~= "running" and not self:TryStart(isPeriodic, srcGUID, srcFlags, dstGUID, dstFlags) then return end
-  if owner then ns.Damage:Add(owner, amount, srcName) end
+  if owner then
+    ns.Damage:Add(owner, amount, srcName)
+    ns.Damage:AddTarget(dstName, amount)
+  end
 end

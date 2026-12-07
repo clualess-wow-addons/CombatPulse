@@ -5,8 +5,9 @@ local addonName, ns = ...
 function ns.ReportLines(maxLen)
   local state = ns.Fight:State()
   local lines = {}
-  lines[1] = ("CombatPulse damage, %s %s:"):format(state == "running" and "current fight" or "last fight",
-    ns.FormatDuration(ns.Fight:Duration()))
+  local mob = ns.Damage:TopTarget()
+  lines[1] = ("CombatPulse damage%s, %s %s:"):format(mob and (" vs " .. mob) or "",
+    state == "running" and "current fight" or "last fight", ns.FormatDuration(ns.Fight:Duration()))
   local rows = ns.DamageRows(ns.Damage:Totals(), ns.Fight:Duration(), nil, math.huge)
   local line = ""
   for _, r in ipairs(rows) do

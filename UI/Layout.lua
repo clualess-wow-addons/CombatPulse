@@ -115,8 +115,8 @@ function Layout:Refresh(part)
     end
   end
   if part ~= "damage" then
-    local list, mob, dimmed = ns.Threat:Display()
-    T:SetHeader("Threat", mob or "")
+    local list, _, dimmed = ns.Threat:Display()
+    T:SetHeader("Threat", "") -- no mob name: it crowded the header (the chat report names the fight's mob)
     T:SetRows(ns.ThreatRows(list, playerGUID, MAX_ROWS))
     T:SetDimmed(dimmed and true or false)
   end
