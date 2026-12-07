@@ -1,0 +1,38 @@
+# CombatPulse
+
+Damage, DPS and threat for the current fight in one sleek, movable window, for WoW Classic Era.
+
+- **Damage table**: every group member's total damage and DPS this fight. Pets, guardians and totems count for
+  their owner. Counted the way Details does it (absorbed hits count, overkill on the killing blow doesn't count in
+  dungeons and raids, friendly fire doesn't count), with DPS over the whole fight's length.
+- **Threat table**: everyone's threat % on your target (or your target's target when you target a friendly
+  player), ranked the way ThreatClassic2 does it.
+- **Your row** is a red bar in both tables; everyone else has their class color.
+- **Keeps the last fight**: when combat ends, both tables freeze until the next fight starts
+  ("Last fight · 1:23", slightly dimmed).
+
+## Layouts
+
+Switch from the three icons in the window header:
+
+- **Side by side**: one wide window, damage left, threat right.
+- **Stacked**: one narrow window, threat on top, damage below.
+- **Two windows**: damage and threat in separate windows you place independently.
+
+Drag a window by its header. Right-click a header for Lock position, Scale, Layout and Reset position.
+Settings are saved per character.
+
+## Commands
+
+- `/cp` (or `/combatpulse`): show or hide the window
+- `/cp menu`: open the settings menu
+- `/cp reset`: put the windows back in their default spots
+
+## Limits (same as Details and ThreatClassic2)
+
+- The combat log only reports what happens near you, so damage by far-away players is missed.
+- The game only reports threat on one mob at a time: the one you're looking at.
+
+## Development
+
+`lua tests/run.lua` runs the offline tests against a fake client (`tests/fake.lua`).

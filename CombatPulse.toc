@@ -1,0 +1,9 @@
+## Interface: 11500, 11501, 11502, 11503, 11504, 11505, 11506, 11507, 11508, 11509
+## Title: CombatPulse
+## Notes: Damage, DPS and threat for the current fight in one sleek, movable window.
+## Author: pankotsias
+## Version: @project-version@
+## SavedVariablesPerCharacter: CombatPulseDB
+## X-Curse-Project-ID: 
+
+Format.lua

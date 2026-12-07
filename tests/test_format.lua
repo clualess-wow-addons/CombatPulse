@@ -1,0 +1,8 @@
+local ns = F.load("Format.lua")
+check("amount < 1000", ns.FormatAmount(950), "950")
+check("amount k", ns.FormatAmount(38240), "38.2k")
+check("amount 100k+", ns.FormatAmount(382400), "382.4k")
+check("amount m", ns.FormatAmount(1240000), "1.24m")
+check("duration", ns.FormatDuration(83.7), "1:23")
+check("duration zero", ns.FormatDuration(0), "0:00")
+check("percent floors", ns.FormatPercent(91.8), "91%")
