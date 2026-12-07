@@ -7,9 +7,7 @@ local Damage = {}
 ns.Damage = Damage
 
 local band = bit.band
-local GROUP = COMBATLOG_OBJECT_AFFILIATION_MINE + COMBATLOG_OBJECT_AFFILIATION_PARTY + COMBATLOG_OBJECT_AFFILIATION_RAID
-local FRIENDLY = COMBATLOG_OBJECT_REACTION_FRIENDLY
-local PLAYER = COMBATLOG_OBJECT_TYPE_PLAYER
+local GROUP, FRIENDLY, PLAYER = ns.CL.GROUP, ns.CL.FRIENDLY, ns.CL.PLAYER
 
 -- subevent -> payload kind
 local SPELL, SWING = 1, 2
@@ -59,6 +57,9 @@ end
 -- the group member a unit belongs to (itself, or a pet's owner), or nil
 local function groupOwner(guid, name, flags)
   if isMember(guid, flags) then return guid end
+  -- a group member's pet/guardian/totem always carries the group affiliation; a hostile ex-pet (enslave broke,
+  -- Mind Control ended) does not, so its cached owner no longer applies, and enemy summons are never scanned
+  if not flags or band(flags, GROUP) == 0 then return nil end
   local owner = ns.Roster:OwnerOf(guid, name, flags)
   if owner and ns.Roster:IsMember(owner) then return owner end
 end

@@ -50,7 +50,7 @@ function ns.DamageRows(totals, duration, playerGUID, maxRows)
     r.rank = rank
     r.fraction = top > 0 and total / top or 0
     r.left = ns.FormatAmount(total)
-    r.right = tostring(floor(total / duration))
+    r.right = tostring(floor(total / duration + 0.5)) -- rounded, like Details
   end
   return damageRows
 end

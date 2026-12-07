@@ -58,7 +58,7 @@ F.world.now = F.world.now + 42
 L:Refresh()
 local rows = V.damage.rows
 check("damage row 1 name", rows[1].name:GetText(), "Fullbis")
-check("damage row 1 numbers", rows[1].left:GetText() .. " " .. rows[1].right:GetText(), "38.2k 909")
+check("damage row 1 numbers (DPS rounded like Details)", rows[1].left:GetText() .. " " .. rows[1].right:GetText(), "38.2k 910")
 check("damage row 2 is you", rows[2].name:GetText(), "Fakecrits")
 local _, from = rows[2].bar:GetGradient()
 check("your bar is red", from.r == 1 and from.g < 0.3 and from.b < 0.3, true)
@@ -93,16 +93,19 @@ check("threat: your bar is red", from.r == 1 and from.g < 0.3, true)
 
 -- positions: save and restore per window
 L:Apply("side")
-W.main:ClearAllPoints()
-W.main:SetPoint("CENTER", UIParent, "CENTER", 300, -100)
+-- windows are kept by their top-left corner, so they grow downward and the header never jumps
+W.main.GetLeft = function() return 812 end
+W.main.GetTop = function() return 640 end
 L:SavePosition(W.main)
-W.main:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 0, 0)
+W.main:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
 L:RestorePositions()
 local point, rel, relPoint, x, y = W.main:GetPoint()
-check("position restored", table.concat({ point, relPoint, x, y }, ","), "CENTER,CENTER,300,-100")
+check("position restored by top-left corner", table.concat({ point, relPoint, x, y }, ","), "TOPLEFT,BOTTOMLEFT,812,640")
 check("position relative to UIParent", rel, UIParent)
 L:ResetPositions()
 check("reset clears saved positions", ns.db.positions.main, nil)
+point = W.main:GetPoint()
+check("default position is top-anchored", point, "TOPLEFT")
 
 -- locked windows don't move
 ns.db.locked = true

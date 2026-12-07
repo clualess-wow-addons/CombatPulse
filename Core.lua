@@ -76,7 +76,9 @@ handlers.GROUP_ROSTER_UPDATE = rosterChanged
 handlers.UNIT_PET = rosterChanged
 
 function handlers.COMBAT_LOG_EVENT_UNFILTERED()
-  ns.Fight:HandleCombatLog(CombatLogGetCurrentEventInfo())
+  -- C_CombatLog first: the old global only exists through Blizzard's deprecation shim
+  local get = (C_CombatLog and C_CombatLog.GetCurrentEventInfo) or CombatLogGetCurrentEventInfo
+  ns.Fight:HandleCombatLog(get())
 end
 
 function handlers.PLAYER_REGEN_ENABLED()

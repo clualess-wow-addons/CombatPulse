@@ -7,7 +7,11 @@ local Roster = {}
 ns.Roster = Roster
 
 local band = bit.band
-local PET_OR_GUARDIAN = COMBATLOG_OBJECT_TYPE_PET + COMBATLOG_OBJECT_TYPE_GUARDIAN
+-- Combat-log object flags as numbers: the COMBATLOG_OBJECT_* globals only exist through Blizzard's
+-- deprecation shim (Deprecated_CombatLog.lua), which is due to be removed.
+ns.CL = { MINE = 0x1, PARTY = 0x2, RAID = 0x4, FRIENDLY = 0x10, PLAYER = 0x400, PET = 0x1000, GUARDIAN = 0x2000 }
+ns.CL.GROUP = ns.CL.MINE + ns.CL.PARTY + ns.CL.RAID
+local PET_OR_GUARDIAN = ns.CL.PET + ns.CL.GUARDIAN
 
 local members = {}     -- guid -> unit token (current roster only)
 local info = {}        -- guid -> { name, class } (kept for members who left until ForgetLeft)

@@ -16,7 +16,7 @@ function ns.FormatDuration(seconds)
   return format("%d:%02d", floor(s / 60), s % 60)
 end
 
--- 91%
+-- 92% for 91.8 (rounded, like ThreatClassic2)
 function ns.FormatPercent(p)
-  return format("%d%%", floor(p or 0))
+  return format("%d%%", floor((p or 0) + 0.5))
 end

@@ -97,3 +97,20 @@ check("restore total 2", D:Totals()["Player-2"], 222)
 check("restore name", (D:Info("Player-2")), "Huntard")
 D:Add("Player-1", 1)
 check("snapshot not aliased", snap.totals["Player-1"], 111)
+
+-- an ex-pet (enslave broke, Mind Control ended) carries hostile flags: its cached owner no longer applies
+local HOSTILE_GUARDIAN = COMBATLOG_OBJECT_AFFILIATION_OUTSIDER | COMBATLOG_OBJECT_REACTION_HOSTILE | COMBATLOG_OBJECT_TYPE_GUARDIAN
+R:Rebuild()
+R:SetPetOwner("Creature-Infernal", "Player-2")
+F.world.instanceType = "none"
+local who, ff = D.Credit("Creature-Infernal", "Infernal", HOSTILE_GUARDIAN, "Player-2", PARTY)
+check("hostile ex-pet hitting its old owner: no credit", who, nil)
+check("hostile ex-pet: not friendly fire", ff, false)
+F.world.instanceType = "raid"
+R:SetPetOwner("Creature-Razorgore", "Player-2")
+check("member hitting a hostile ex-pet in a raid: counted", (D.Credit("Player-3", "Tanky", PARTY, "Creature-Razorgore", MOB)), "Player-3")
+F.world.instanceType = "none"
+-- hostile guardians and totems are never tooltip-scanned
+local scansBefore = F.world.scans
+for i = 1, 20 do D.Credit("Creature-EnemyTotem-" .. i, "Totem", HOSTILE_GUARDIAN, "Player-1", ME) end
+check("hostile guardians not scanned", F.world.scans - scansBefore, 0)

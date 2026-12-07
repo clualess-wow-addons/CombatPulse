@@ -7,8 +7,7 @@ local Fight = {}
 ns.Fight = Fight
 
 local band = bit.band
-local GROUP = COMBATLOG_OBJECT_AFFILIATION_MINE + COMBATLOG_OBJECT_AFFILIATION_PARTY + COMBATLOG_OBJECT_AFFILIATION_RAID
-local MINE = COMBATLOG_OBJECT_AFFILIATION_MINE
+local GROUP, MINE = ns.CL.GROUP, ns.CL.MINE
 local VANISH_RANK1, VANISH_RANK2 = 11327, 11329
 local MIN_INSTANCE_FIGHT = 5  -- seconds; shorter instance fights are discarded (Details minimum_combat_time)
 local PERIODIC_RESTART = 10   -- seconds since the last fight before your own periodic tick may start one

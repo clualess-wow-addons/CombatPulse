@@ -8,10 +8,11 @@ local MAX_ROWS = 10
 local EMPTY = {}
 local MODES = { side = true, stacked = true, split = true }
 local WIDTH = { side = { damage = 300, threat = 250 }, stacked = 280, split = { damage = 280, threat = 250 } }
+-- top-left corners: windows grow downward as rows appear, so the header (drag handle, switch) stays put
 local DEFAULTS = {
-  main = { "CENTER", "CENTER", 380, -120 },
-  damage = { "CENTER", "CENTER", 380, -40 },
-  threat = { "CENTER", "CENTER", 380, -250 },
+  main = { "TOPLEFT", "CENTER", 250, 80 },
+  damage = { "TOPLEFT", "CENTER", 250, 80 },
+  threat = { "TOPLEFT", "CENTER", 250, -200 },
 }
 
 local function window(id)
@@ -124,8 +125,8 @@ function Layout:Refresh(part)
 end
 
 function Layout:SavePosition(w)
-  local point, _, relPoint, x, y = w:GetPoint()
-  if point then ns.db.positions[w.id] = { point, relPoint, x, y } end
+  local left, top = w:GetLeft(), w:GetTop()
+  if left and top then ns.db.positions[w.id] = { "TOPLEFT", "BOTTOMLEFT", left, top } end
 end
 
 function Layout:RestorePositions()
