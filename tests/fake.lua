@@ -92,6 +92,31 @@ CreateColor = function(r, g, b, a)
 end
 STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
 
+SlashCmdList = {}
+-- the combat-log payload the next COMBAT_LOG_EVENT_UNFILTERED returns
+F.cleu = {}
+CombatLogGetCurrentEventInfo = function() return table.unpack(F.cleu, 1, F.cleu.n or #F.cleu) end
+-- context menus: F.menu is the recorded root of the last menu opened
+local function menuNode(kind, text, a, b)
+  local node = { kind = kind, text = text, a = a, b = b, children = {} }
+  for _, k in ipairs({ "Title", "Checkbox", "Radio", "Button", "Divider" }) do
+    node["Create" .. k] = function(self, t, x, y)
+      local child = menuNode(k, t, x, y)
+      self.children[#self.children + 1] = child
+      return child
+    end
+  end
+  return node
+end
+MenuUtil = { CreateContextMenu = function(owner, generator)
+  F.menu = menuNode("Root")
+  generator(owner, F.menu)
+end }
+function F.findMenu(node, text)
+  if node.text == text then return node end
+  for _, c in ipairs(node.children) do local hit = F.findMenu(c, text) if hit then return hit end end
+end
+
 -- ---------- frames ----------
 -- Generic recorder: SetX(...) stores the arguments, GetX() returns them; Show/Hide/IsShown keep state;
 -- CreateTexture/CreateFontString/CreateAnimationGroup return new fake objects; everything else is a no-op.
