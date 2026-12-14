@@ -30,6 +30,7 @@ local function views()
     V.damage = ns.CreateTableView(UIParent, "Damage")
     V.threat = ns.CreateTableView(UIParent, "Threat")
     V.damage:AddReportButton(function(button) if ns.ShowReportMenu then ns.ShowReportMenu(button) end end)
+    V.threat:AddDamageToggle(function() Layout:ToggleDamage() end)
     V.damage.onScroll = function() Layout:Refresh("damage") end
     V.threat.onScroll = function() Layout:Refresh("threat") end
   end
@@ -43,10 +44,14 @@ local function place(view, parent, point, anchor, relPoint, width)
   view:SetViewWidth(width)
 end
 
+-- threat is the primary table: it comes first (left / top) and its header button hides the damage table
 function Layout:Apply(mode)
   if not MODES[mode] then mode = "side" end
   ns.db.layout = mode
   local D, T = views()
+  local showDamage = not ns.db.damageHidden
+  D:SetShown(showDamage)
+  T.damageToggle:SetActive(showDamage)
   if mode == "split" then
     if self.windows.main then self.windows.main:Hide() end
     local wd, wt = window("damage"), window("threat")
@@ -54,17 +59,17 @@ function Layout:Apply(mode)
     place(T, wt, "TOPLEFT", wt, "TOPLEFT", WIDTH.split.threat)
     D:ShowSwitch(true)
     T:ShowSwitch(true)
-    wd:Show()
+    wd:SetShown(showDamage)
     wt:Show()
   else
     if self.windows.damage then self.windows.damage:Hide() end
     if self.windows.threat then self.windows.threat:Hide() end
     local m = window("main")
     if mode == "side" then
-      place(D, m, "TOPLEFT", m, "TOPLEFT", WIDTH.side.damage)
-      place(T, m, "TOPLEFT", D, "TOPRIGHT", WIDTH.side.threat)
-      D:ShowSwitch(false)
+      place(T, m, "TOPLEFT", m, "TOPLEFT", WIDTH.side.threat)
+      place(D, m, "TOPLEFT", T, "TOPRIGHT", WIDTH.side.damage)
       T:ShowSwitch(true)
+      D:ShowSwitch(false)
     else
       place(T, m, "TOPLEFT", m, "TOPLEFT", WIDTH.stacked)
       place(D, m, "TOPLEFT", T, "BOTTOMLEFT", WIDTH.stacked)
@@ -84,14 +89,18 @@ end
 function Layout:Resize()
   local D, T = self.views.damage, self.views.threat
   if not D then return end
-  local mode = ns.db.layout
+  local mode, showDamage = ns.db.layout, not ns.db.damageHidden
   if mode == "split" then
     self.windows.damage:SetSize(D.width + 2, D:GetHeight() + 2)
     self.windows.threat:SetSize(T.width + 2, T:GetHeight() + 2)
   elseif mode == "side" then
-    self.windows.main:SetSize(D.width + T.width + 2, math.max(D:GetHeight(), T:GetHeight()) + 2)
+    if showDamage then
+      self.windows.main:SetSize(T.width + D.width + 2, math.max(D:GetHeight(), T:GetHeight()) + 2)
+    else
+      self.windows.main:SetSize(T.width + 2, T:GetHeight() + 2)
+    end
   else
-    self.windows.main:SetSize(T.width + 2, T:GetHeight() + D:GetHeight() + 2)
+    self.windows.main:SetSize(T.width + 2, T:GetHeight() + (showDamage and D:GetHeight() or 0) + 2)
   end
 end
 
@@ -100,7 +109,7 @@ function Layout:Refresh(part)
   if not D then return end
   local state = ns.Fight:State()
   local playerGUID = UnitGUID("player")
-  if part ~= "threat" then
+  if part ~= "threat" and not ns.db.damageHidden then
     local right
     if state == "running" then
       right = ns.FormatDuration(ns.Fight:Duration())
@@ -125,6 +134,11 @@ function Layout:Refresh(part)
   local frozen = state == "frozen"
   for _, w in pairs(self.windows) do w:SetDimmed(frozen) end
   self:Resize()
+end
+
+function Layout:ToggleDamage()
+  ns.db.damageHidden = not ns.db.damageHidden
+  self:Apply(ns.db.layout)
 end
 
 -- back to the top of both tables (a new fight starts)

@@ -1,7 +1,7 @@
 local addonName, ns = ...
 
 -- Saved settings, game events, the update driver and the slash command.
-local DEFAULTS = { layout = "side", locked = false, scale = 1, hidden = false }
+local DEFAULTS = { layout = "side", locked = false, scale = 1, hidden = false, damageHidden = false }
 local TICK_EVERY = 1        -- s, fight-end check (Details' 1 s ticker)
 local DAMAGE_REDRAW = 0.3   -- s, damage table redraw while a fight runs
 

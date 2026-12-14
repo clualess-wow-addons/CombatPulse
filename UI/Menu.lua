@@ -1,6 +1,6 @@
 local addonName, ns = ...
 
--- Right-click menu on a window header (and /cp menu): lock, scale, layout, reset position.
+-- Right-click menu on a window header (and /cp menu): lock, damage table on/off, scale, layout, reset position.
 local SCALES = { 0.8, 0.9, 1, 1.1, 1.25 }
 local LAYOUTS = { { "side", "Side by side" }, { "stacked", "Stacked" }, { "split", "Two windows" } }
 
@@ -10,6 +10,9 @@ function ns.ShowMenu(owner)
     root:CreateCheckbox("Lock position",
       function() return ns.db.locked == true end,
       function() ns.db.locked = not ns.db.locked end)
+    root:CreateCheckbox("Damage table",
+      function() return not ns.db.damageHidden end,
+      function() ns.Layout:ToggleDamage() end)
 
     local scale = root:CreateButton("Scale")
     for _, s in ipairs(SCALES) do

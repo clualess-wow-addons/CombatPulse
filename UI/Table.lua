@@ -4,7 +4,7 @@ local addonName, ns = ...
 -- with class-colored gradient bars; your own row is red. Longer tables scroll with the mouse wheel.
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local FONT = STANDARD_TEXT_FONT
-local ROW_H, ROW_GAP, HEADER_H, PAD = 20, 3, 22, 5
+local ROW_H, ROW_GAP, HEADER_H, PAD = 17, 2, 22, 5
 
 ns.TABLE_ROW_H, ns.TABLE_ROW_GAP, ns.TABLE_HEADER_H, ns.TABLE_PAD = ROW_H, ROW_GAP, HEADER_H, PAD
 
@@ -121,6 +121,7 @@ function ns.CreateTableView(parent, title)
   view.width = 250
   view.rows = {}
   view.offset, view.total, view.shown = 0, 0, 0
+  view.damageToggle = false -- set by AddDamageToggle (the threat table only)
 
   local header = CreateFrame("Frame", nil, view)
   header:SetHeight(HEADER_H)
@@ -159,14 +160,50 @@ function ns.CreateTableView(parent, title)
     if button == "RightButton" and ns.ShowMenu then ns.ShowMenu(view:GetParent()) end
   end)
 
+  -- right side of the header, right to left: layout switch (if shown), damage button (if any), right text
+  local function arrangeRight(self)
+    local edge, gap = self.header, -8
+    if self.switch:IsShown() then edge, gap = self.switch, -4 end
+    if self.damageToggle then
+      self.damageToggle:ClearAllPoints()
+      self.damageToggle:SetPoint("RIGHT", edge, edge == self.header and "RIGHT" or "LEFT", gap, 0)
+      edge, gap = self.damageToggle, -6
+    end
+    self.headerRight:ClearAllPoints()
+    self.headerRight:SetPoint("RIGHT", edge, edge == self.header and "RIGHT" or "LEFT", gap, 0)
+  end
+
   function view:ShowSwitch(show)
     self.switch:SetShown(show)
-    self.headerRight:ClearAllPoints()
-    if show then
-      self.headerRight:SetPoint("RIGHT", self.switch, "LEFT", -6, 0)
-    else
-      self.headerRight:SetPoint("RIGHT", self.header, "RIGHT", -8, 0)
+    arrangeRight(self)
+  end
+
+  -- a small "DMG" button that shows or hides the damage table; onClick() toggles, SetActive(shown) lights it
+  function view:AddDamageToggle(onClick)
+    local b = CreateFrame("Button", nil, self.header)
+    b:SetSize(28, 16)
+    tex(b, "BACKGROUND", 0, 0, 0, 0.35):SetAllPoints()
+    b.on = tex(b, "BORDER", 1, 1, 1, 0.14)
+    b.on:SetAllPoints()
+    b.label = text(b, 9, 1, 1, 1, "CENTER")
+    b.label:SetPoint("CENTER", b, "CENTER", 0, 0)
+    b.label:SetText("DMG")
+    function b:SetActive(active)
+      self.active = active
+      self.on:SetShown(active)
+      if active then self.label:SetTextColor(1, 1, 1, 1) else self.label:SetTextColor(0.48, 0.5, 0.55, 1) end
     end
+    b:SetScript("OnClick", function() onClick() end)
+    b:SetScript("OnEnter", function(btn)
+      GameTooltip:SetOwner(btn, "ANCHOR_TOP")
+      GameTooltip:SetText(btn.active and "Hide damage table" or "Show damage table")
+      GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    b:SetActive(true)
+    self.damageToggle = b
+    arrangeRight(self)
+    return b
   end
 
   function view:SetSwitchMode(mode)

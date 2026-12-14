@@ -23,11 +23,14 @@ line, so a full raid takes about five messages.
 
 Switch from the three icons in the window header:
 
-- **Side by side**: one wide window, damage left, threat right.
+- **Side by side**: one wide window, threat left, damage right.
 - **Stacked**: one narrow window, threat on top, damage below.
 - **Two windows**: damage and threat in separate windows you place independently.
 
-Drag a window by its header. Right-click a header for Lock position, Scale, Layout and Reset position.
+Threat is the main table. The **DMG** button in its header hides or shows the damage table (in every
+layout); the window shrinks to the threat table alone.
+
+Drag a window by its header. Right-click a header for Lock position, Damage table, Scale, Layout and Reset position.
 Settings are saved per character.
 
 ## Commands
