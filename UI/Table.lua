@@ -1,7 +1,7 @@
 local addonName, ns = ...
 
 -- One table (damage or threat): a header strip (title, right text, optional layout switch) and up to 10 rows
--- with class-colored gradient bars; your own row is red.
+-- with class-colored gradient bars; your own row is red. Longer tables scroll with the mouse wheel.
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local FONT = STANDARD_TEXT_FONT
 local ROW_H, ROW_GAP, HEADER_H, PAD = 20, 3, 22, 5
@@ -120,6 +120,7 @@ function ns.CreateTableView(parent, title)
   view.title = title
   view.width = 250
   view.rows = {}
+  view.offset, view.total, view.shown = 0, 0, 0
 
   local header = CreateFrame("Frame", nil, view)
   header:SetHeight(HEADER_H)
@@ -190,6 +191,19 @@ function ns.CreateTableView(parent, title)
     return b
   end
 
+  -- mouse wheel: one row per notch; onScroll() redraws with the new self.offset
+  view:EnableMouseWheel(true)
+  view:SetScript("OnMouseWheel", function(self, delta)
+    local offset = math.max(0, math.min(self.offset - delta, self.total - self.shown))
+    if offset == self.offset then return end
+    self.offset = offset
+    if self.onScroll then self.onScroll() end
+  end)
+
+  -- thin marker in the right margin: where the visible rows sit in the whole table
+  view.thumb = tex(view, "OVERLAY", 1, 1, 1, 0.3)
+  view.thumb:SetWidth(2)
+
   function view:SetHeader(left, right)
     self.headerLeft:SetText(string.upper(left or ""))
     self.headerRight:SetText(right or "")
@@ -204,7 +218,9 @@ function ns.CreateTableView(parent, title)
     self:SetAlpha(dimmed and 0.55 or 1)
   end
 
-  function view:SetRows(rows)
+  -- rows: what to draw; total, offset: the whole table's size and where this window starts (for scrolling)
+  function view:SetRows(rows, total, offset)
+    self.total, self.offset, self.shown = total or #rows, offset or 0, #rows
     local inner = self.width - 2 * PAD
     for i, data in ipairs(rows) do
       local row = self.rows[i]
@@ -217,7 +233,16 @@ function ns.CreateTableView(parent, title)
     end
     for i = #rows + 1, #self.rows do self.rows[i]:Hide() end
     local shown = math.max(#rows, 1)
-    self:SetHeight(HEADER_H + 2 * PAD + shown * ROW_H + (shown - 1) * ROW_GAP)
+    local track = shown * ROW_H + (shown - 1) * ROW_GAP
+    self:SetHeight(HEADER_H + 2 * PAD + track)
+    if self.total > #rows then
+      self.thumb:ClearAllPoints()
+      self.thumb:SetPoint("TOPRIGHT", self, "TOPRIGHT", -1, -(HEADER_H + PAD + track * self.offset / self.total))
+      self.thumb:SetHeight(math.max(6, track * #rows / self.total))
+      self.thumb:Show()
+    else
+      self.thumb:Hide()
+    end
   end
 
   view:ShowSwitch(false)

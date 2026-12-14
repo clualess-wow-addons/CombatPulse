@@ -8,6 +8,8 @@ Damage, DPS and threat for the current fight in one sleek, movable window, for W
 - **Threat table**: everyone's threat % on your target (or your target's target when you target a friendly
   player), ranked the way ThreatClassic2 does it.
 - **Your row** is a red bar in both tables; everyone else has their class color.
+- **Up to 10 rows**: each table grows to 10 rows, then scrolls with the **mouse wheel** (a thin marker on the
+  right shows where you are). Your own row always stays on screen, and a new fight starts at the top.
 - **Keeps the last fight**: when combat ends, both tables freeze until the next fight starts
   ("Last fight · 1:23", slightly dimmed).
 

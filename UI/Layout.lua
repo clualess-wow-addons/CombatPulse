@@ -30,6 +30,8 @@ local function views()
     V.damage = ns.CreateTableView(UIParent, "Damage")
     V.threat = ns.CreateTableView(UIParent, "Threat")
     V.damage:AddReportButton(function(button) if ns.ShowReportMenu then ns.ShowReportMenu(button) end end)
+    V.damage.onScroll = function() Layout:Refresh("damage") end
+    V.threat.onScroll = function() Layout:Refresh("threat") end
   end
   return V.damage, V.threat
 end
@@ -111,18 +113,23 @@ function Layout:Refresh(part)
     if state == "empty" then
       D:SetRows(EMPTY)
     else
-      D:SetRows(ns.DamageRows(ns.Damage:Totals(), ns.Fight:Duration(), playerGUID, MAX_ROWS))
+      D:SetRows(ns.DamageRows(ns.Damage:Totals(), ns.Fight:Duration(), playerGUID, MAX_ROWS, D.offset))
     end
   end
   if part ~= "damage" then
     local list, _, dimmed = ns.Threat:Display()
     T:SetHeader("Threat", "") -- no mob name: it crowded the header (the chat report names the fight's mob)
-    T:SetRows(ns.ThreatRows(list, playerGUID, MAX_ROWS))
+    T:SetRows(ns.ThreatRows(list, playerGUID, MAX_ROWS, T.offset))
     T:SetDimmed(dimmed and true or false)
   end
   local frozen = state == "frozen"
   for _, w in pairs(self.windows) do w:SetDimmed(frozen) end
   self:Resize()
+end
+
+-- back to the top of both tables (a new fight starts)
+function Layout:ResetScroll()
+  for _, v in pairs(self.views) do v.offset = 0 end
 end
 
 -- Pins the window by its top-left corner (so new rows grow it downward) and saves that spot. Used after a

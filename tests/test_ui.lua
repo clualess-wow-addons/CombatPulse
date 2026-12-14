@@ -146,3 +146,34 @@ L:RestorePositions()
 p1, r1, p2, x1, y1 = W.main:GetPoint()
 check("old position converted to top-left", table.concat({ p1, p2, x1, y1 }, ","), "TOPLEFT,BOTTOMLEFT,0,640")
 check("converted position saved", ns.db.positions.main[1], "TOPLEFT")
+
+-- more than 10 rows: the table stops growing at 10 and scrolls with the mouse wheel
+L:Apply("side")
+for i = 1, 15 do ns.Damage:Add("Player-X" .. i, 1000 * (20 - i), "X" .. i) end
+L:Refresh()
+local function shown(view) local n = 0 for _, r in ipairs(view.rows) do if r:IsShown() then n = n + 1 end end return n end
+check("long table: 10 rows shown", shown(V.damage), 10)
+local tenRows = ns.TABLE_HEADER_H + 2 * ns.TABLE_PAD + 10 * ns.TABLE_ROW_H + 9 * ns.TABLE_ROW_GAP
+check("long table: height of 10 rows", V.damage:GetHeight(), tenRows)
+check("long table: scroll marker shown", V.damage.thumb:IsShown(), true)
+local wheel = V.damage:GetScript("OnMouseWheel")
+wheel(V.damage, 1)
+check("wheel up at the top: stays", V.damage.rows[1].name:GetText(), "Fullbis")
+wheel(V.damage, -1)
+check("wheel down: one row further", V.damage.rows[1].name:GetText(), "2. Fakecrits")
+check("wheel down: next rank below", V.damage.rows[2].name:GetText(), "3. X1")
+for _ = 1, 20 do wheel(V.damage, -1) end
+check("wheel down stops at the last row", V.damage.rows[10].name:GetText(), "17. X15")
+check("scrolled past you: your row pinned first", V.damage.rows[1].name:GetText(), "2. Fakecrits")
+check("scrolled: still 10 rows", shown(V.damage), 10)
+L:Refresh()
+check("scroll kept across redraws", V.damage.rows[10].name:GetText(), "17. X15")
+check("short table: no scroll marker", V.threat.thumb:IsShown(), false)
+V.threat:GetScript("OnMouseWheel")(V.threat, -1)
+check("short table: wheel does nothing", V.threat.offset, 0)
+
+-- a new fight starts at the top again
+me.combat = true
+hit("Player-1", "Fakecrits", ME, 100)
+check("new fight started", Fi:State(), "running")
+check("new fight: scroll back to the top", V.damage.offset, 0)

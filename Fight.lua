@@ -71,6 +71,7 @@ function Fight:TryStart(isPeriodic, srcGUID, srcFlags, dstGUID, dstFlags)
   ns.Damage:Reset()
   ns.Roster:ForgetLeft()
   if ns.Threat then ns.Threat:OnFightStart() end
+  if ns.Layout then ns.Layout:ResetScroll() end
   state, startTime, endTime = "running", GetTime(), 0
   changed()
   return true
