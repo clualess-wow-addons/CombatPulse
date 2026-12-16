@@ -1,0 +1,5 @@
+package-as: CombatPulse
+
+ignore:
+  - tests
+  - docs
