@@ -1,4 +1,4 @@
-# CombatPulse
+# Clualess Combat Pulse
 
 Damage, DPS and threat for the current fight in one sleek, movable window, for WoW Classic Era.
 

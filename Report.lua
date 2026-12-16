@@ -6,7 +6,7 @@ function ns.ReportLines(maxLen)
   local state = ns.Fight:State()
   local lines = {}
   local mob = ns.Damage:TopTarget()
-  lines[1] = ("CombatPulse damage%s, %s %s:"):format(mob and (" vs " .. mob) or "",
+  lines[1] = ("Combat Pulse damage%s, %s %s:"):format(mob and (" vs " .. mob) or "",
     state == "running" and "current fight" or "last fight", ns.FormatDuration(ns.Fight:Duration()))
   local rows = ns.DamageRows(ns.Damage:Totals(), ns.Fight:Duration(), nil, math.huge)
   local line = ""
@@ -31,10 +31,10 @@ end
 
 -- channel: "SELF" (your own chat window), "SAY", "PARTY", "RAID" or "GUILD"
 function ns.SendReport(channel)
-  if ns.Fight:State() == "empty" then return tell("CombatPulse: no fight yet.") end
-  if channel == "PARTY" and not IsInGroup() then return tell("CombatPulse: you're not in a group.") end
-  if channel == "RAID" and not IsInRaid() then return tell("CombatPulse: you're not in a raid.") end
-  if channel == "GUILD" and not IsInGuild() then return tell("CombatPulse: you're not in a guild.") end
+  if ns.Fight:State() == "empty" then return tell("Combat Pulse: no fight yet.") end
+  if channel == "PARTY" and not IsInGroup() then return tell("Combat Pulse: you're not in a group.") end
+  if channel == "RAID" and not IsInRaid() then return tell("Combat Pulse: you're not in a raid.") end
+  if channel == "GUILD" and not IsInGuild() then return tell("Combat Pulse: you're not in a guild.") end
   for _, line in ipairs(ns.ReportLines(255)) do
     if channel == "SELF" then tell(line) else SendChatMessage(line, channel) end
   end

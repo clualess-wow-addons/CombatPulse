@@ -113,7 +113,7 @@ SlashCmdList.COMBATPULSE = function(msg)
     if channels[report] then
       ns.SendReport(channels[report])
     else
-      DEFAULT_CHAT_FRAME:AddMessage("CombatPulse: /cp report [say | party | raid | guild]")
+      DEFAULT_CHAT_FRAME:AddMessage("Combat Pulse: /cp report [say | party | raid | guild]")
     end
   elseif msg == "menu" then
     local W = ns.Layout.windows

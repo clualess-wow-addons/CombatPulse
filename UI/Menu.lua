@@ -6,7 +6,7 @@ local LAYOUTS = { { "side", "Side by side" }, { "stacked", "Stacked" }, { "split
 
 function ns.ShowMenu(owner)
   MenuUtil.CreateContextMenu(owner, function(_, root)
-    root:CreateTitle("CombatPulse")
+    root:CreateTitle("Combat Pulse")
     root:CreateCheckbox("Lock position",
       function() return ns.db.locked == true end,
       function() ns.db.locked = not ns.db.locked end)
